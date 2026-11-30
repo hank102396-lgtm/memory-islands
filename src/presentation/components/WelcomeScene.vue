@@ -60,6 +60,16 @@ function enterMemoryWorld(islandId) {
       <span class="couple-shadow">
         <span class="person person-left"><i class="person-head" /><i class="person-hair" /><i class="person-body" /><i class="person-arm" /></span>
         <span class="person person-right"><i class="person-head" /><i class="person-hair" /><i class="person-body" /><i class="person-arm" /></span>
+        <span class="dog-companion" role="img" aria-label="發光的黃色狗狗">
+          <i class="dog-glow" />
+          <i class="dog-tail" />
+          <i class="dog-body" />
+          <i class="dog-leg dog-leg-left" /><i class="dog-leg dog-leg-right" />
+          <i class="dog-ear dog-ear-left" /><i class="dog-ear dog-ear-right" />
+          <i class="dog-head" />
+          <i class="dog-muzzle" /><i class="dog-nose" />
+          <i class="dog-eye dog-eye-left" /><i class="dog-eye dog-eye-right" />
+        </span>
       </span>
       <span class="gate-prompt"><span>點擊其中一條記憶線</span><ArrowRight :size="16" /></span>
     </div>

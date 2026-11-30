@@ -53,6 +53,19 @@ button { cursor: pointer; }
 .person-body { position: absolute; bottom: -15px; left: 6px; height: 150px; width: 95px; border-radius: 48% 48% 13% 13%; background: linear-gradient(90deg, #161e42, #324c79 55%, #101731); clip-path: polygon(30% 0, 72% 0, 100% 100%, 0 100%); }
 .person-left .person-body { background: linear-gradient(90deg, #243354, #6671ad 53%, #171a3b); }.person-right .person-body { background: linear-gradient(90deg, #18253d, #38527b 53%, #111a34); }
 .person-arm { position: absolute; right: -11px; top: 104px; height: 97px; width: 20px; border-radius: 20px; background: #273a62; transform: rotate(-18deg); }
+.dog-companion { position: absolute; z-index: 6; left: 50%; bottom: -1px; height: 108px; width: 70px; transform: translateX(-50%); filter: drop-shadow(0 0 7px rgba(255,223,86,.95)) drop-shadow(0 0 18px rgba(255,197,62,.75)); animation: dog-breathe 2.8s ease-in-out infinite; }
+.dog-glow { position: absolute; z-index: -1; left: 50%; bottom: 0; height: 21px; width: 74px; transform: translateX(-50%); border-radius: 50%; background: #ffe36e; opacity: .7; filter: blur(10px); }
+.dog-body { position: absolute; left: 16px; bottom: 14px; height: 55px; width: 40px; border-radius: 48% 48% 30% 30%; background: linear-gradient(105deg, #f3b52f 0%, #ffe47b 48%, #d98c22 100%); box-shadow: inset 5px 2px 0 rgba(255,249,176,.55), inset -5px -7px 0 rgba(187,103,20,.2); }
+.dog-head { position: absolute; z-index: 3; left: 13px; top: 22px; height: 42px; width: 44px; border-radius: 48% 48% 45% 45%; background: radial-gradient(circle at 38% 30%, #fff2a6 0 8%, transparent 9%), linear-gradient(140deg, #ffe77d, #e5a52c 78%); box-shadow: inset 4px 3px 0 rgba(255,251,190,.45); }
+.dog-ear { position: absolute; z-index: 2; top: 15px; height: 34px; width: 19px; border-radius: 75% 25% 65% 35%; background: linear-gradient(135deg, #d68d21, #f5c84f); }
+.dog-ear-left { left: 9px; transform: rotate(-24deg); }.dog-ear-right { right: 9px; transform: scaleX(-1) rotate(-24deg); }
+.dog-muzzle { position: absolute; z-index: 4; left: 19px; top: 48px; height: 15px; width: 32px; border-radius: 50%; background: #fff0a0; }
+.dog-nose { position: absolute; z-index: 5; left: 31px; top: 50px; height: 7px; width: 9px; border-radius: 50%; background: #6e3d28; box-shadow: 0 2px 0 rgba(255,255,255,.25); }
+.dog-eye { position: absolute; z-index: 5; top: 39px; height: 6px; width: 6px; border-radius: 50%; background: #3e2940; box-shadow: 0 0 4px 1px rgba(255,246,160,.9); }
+.dog-eye-left { left: 24px; }.dog-eye-right { right: 24px; }
+.dog-leg { position: absolute; z-index: 1; bottom: 3px; height: 34px; width: 11px; border-radius: 0 0 9px 9px; background: linear-gradient(90deg, #d98e24, #ffd965); }
+.dog-leg-left { left: 19px; transform: rotate(4deg); }.dog-leg-right { right: 19px; transform: rotate(-4deg); }
+.dog-tail { position: absolute; z-index: 0; right: 5px; bottom: 47px; height: 43px; width: 16px; border: 7px solid #f0b735; border-left: 0; border-bottom: 0; border-radius: 0 23px 0 0; transform: rotate(-22deg); transform-origin: bottom left; }
 .gate-line { position: absolute; z-index: 3; left: 50%; bottom: 86px; height: 18px; width: 285px; transform-origin: left center; background: linear-gradient(90deg, var(--line-color), rgba(255,255,255,.75) 45%, transparent); background-size: 100% 3px; background-position: center; background-repeat: no-repeat; box-shadow: 0 0 10px var(--line-color); opacity: .9; cursor: pointer; outline: none; }
 .gate-line-left { --line-color: #ffe27a; }.gate-line-center { --line-color: #a9ddff; }.gate-line-right { --line-color: #baf49d; }
 .gate-line:hover, .gate-line:focus-visible { opacity: 1; filter: drop-shadow(0 0 6px #ffe589); }
@@ -226,6 +239,7 @@ button { cursor: pointer; }
 @keyframes camera-pull-away { 0% { opacity: 1; transform: scale(1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.16); filter: blur(4px); } }
 @keyframes extend-line { from { width: 260px; opacity: .58; } to { width: 300px; opacity: 1; } }
 @keyframes node-pulse { 0% { opacity: .3; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.6); } 100% { opacity: .85; transform: scale(1); } }
+@keyframes dog-breathe { 0%, 100% { transform: translateX(-50%) translateY(0) scale(1); } 50% { transform: translateX(-50%) translateY(-3px) scale(1.025); } }
 @keyframes world-zoom-in { 0% { opacity: 0; transform: scale(.78); filter: blur(8px); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
 @keyframes destination-breathe { 0%, 100% { opacity: .55; box-shadow: 0 0 15px var(--orb-color), inset 0 0 10px color-mix(in srgb, var(--orb-color) 35%, transparent); } 50% { opacity: 1; box-shadow: 0 0 28px var(--orb-color), inset 0 0 16px color-mix(in srgb, var(--orb-color) 55%, transparent); } }
 @keyframes star-travel { 0% { opacity: 0; transform: scale(.75); } 15% { opacity: 1; } 78% { opacity: 1; transform: scale(1.7); } 100% { opacity: 0; transform: scale(5); } }
