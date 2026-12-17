@@ -111,6 +111,33 @@ function mergeMemories(islandId, cloudMemories) {
   ]
 }
 
+function futurePlansStorageKey() {
+  return 'memory-islands-future-plans'
+}
+
+function fromFuturePlanRow(row) {
+  return {
+    id: row.id,
+    content: row.content,
+    createdAt: row.created_at ? new Date(row.created_at) : new Date(),
+  }
+}
+
+function getLocalFuturePlans() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(futurePlansStorageKey()) ?? '[]')
+    return stored
+      .map((plan) => ({ ...plan, createdAt: new Date(plan.createdAt) }))
+      .sort((a, b) => b.createdAt - a.createdAt)
+  } catch {
+    return []
+  }
+}
+
+function saveLocalFuturePlans(plans) {
+  localStorage.setItem(futurePlansStorageKey(), JSON.stringify(plans))
+}
+
 async function uploadToSupabase(file) {
   const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
   const path = `${crypto.randomUUID()}.${extension}`
@@ -138,6 +165,51 @@ export const supabaseService = {
       .order('created_at', { ascending: false })
     if (error) throw error
     return mergeMemories(islandId, data.map(fromRow))
+  },
+
+  async fetchFuturePlans() {
+    if (!supabase) return getLocalFuturePlans()
+
+    const { data, error } = await supabase
+      .from('future_plans')
+      .select('*')
+      .order('created_at', { ascending: false })
+    if (error) throw error
+    return data.map(fromFuturePlanRow)
+  },
+
+  subscribeFuturePlans(onChange, onError) {
+    if (!supabase) {
+      onChange(getLocalFuturePlans())
+      return () => {}
+    }
+
+    let pollingId = null
+    const refresh = () => {
+      this.fetchFuturePlans().then(onChange).catch(onError)
+    }
+
+    const channel = supabase
+      .channel(`future-plans-${crypto.randomUUID()}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'future_plans' },
+        refresh,
+      )
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          if (pollingId === null) {
+            refresh()
+            pollingId = window.setInterval(refresh, 15000)
+          }
+          onError?.(new Error('共同布告欄的即時同步暫時失敗，正在重試。'))
+        }
+      })
+
+    return () => {
+      if (pollingId !== null) window.clearInterval(pollingId)
+      supabase.removeChannel(channel)
+    }
   },
 
   subscribeMemories(islandId, onChange, onError) {
@@ -197,6 +269,29 @@ export const supabaseService = {
     const { data, error } = await supabase.from('memories').insert(toRow(memory)).select().single()
     if (error) throw error
     return fromRow(data)
+  },
+
+  async saveFuturePlan(content) {
+    const normalizedContent = content.trim()
+    if (!normalizedContent) throw new Error('請先寫下想一起做的事。')
+
+    if (!supabase) {
+      const savedPlan = {
+        id: `local-plan-${crypto.randomUUID()}`,
+        content: normalizedContent,
+        createdAt: new Date(),
+      }
+      saveLocalFuturePlans([savedPlan, ...getLocalFuturePlans()])
+      return savedPlan
+    }
+
+    const { data, error } = await supabase
+      .from('future_plans')
+      .insert({ content: normalizedContent })
+      .select()
+      .single()
+    if (error) throw error
+    return fromFuturePlanRow(data)
   },
 
   async deleteMemory(memory) {

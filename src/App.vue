@@ -34,8 +34,13 @@ const saving = ref(false)
 const deleting = ref(false)
 const arrivalMemoryId = ref(null)
 const errorMessage = ref('')
+const futurePlans = ref([])
+const futurePlansLoading = ref(false)
+const futurePlanSaving = ref(false)
+const futurePlanError = ref('')
 const isMusicMuted = ref(audioService.muted)
 const memoryUnsubscribers = []
+let futurePlanUnsubscriber = null
 
 const selectedIsland = computed(() => selectedIslandId.value ? getIslandById(selectedIslandId.value) : null)
 const totalMemories = computed(() => allMemories.value.length)
@@ -168,6 +173,43 @@ function replaceIslandMemories(islandId, islandMemories) {
   if (selectedIslandId.value === islandId) memories.value = islandMemories
 }
 
+async function loadFuturePlans() {
+  futurePlansLoading.value = true
+  futurePlanError.value = ''
+  try {
+    futurePlans.value = await supabaseService.fetchFuturePlans()
+  } catch {
+    futurePlanError.value = '布告欄暫時無法連線，請確認 Supabase 專案已恢復。'
+  } finally {
+    futurePlansLoading.value = false
+  }
+}
+
+function startFuturePlanSync() {
+  futurePlanUnsubscriber = supabaseService.subscribeFuturePlans(
+    (plans) => {
+      futurePlans.value = plans
+      futurePlanError.value = ''
+    },
+    () => {
+      futurePlanError.value = '布告欄同步暫時中斷，系統會繼續嘗試連線。'
+    },
+  )
+}
+
+async function saveFuturePlan(content) {
+  futurePlanSaving.value = true
+  futurePlanError.value = ''
+  try {
+    const savedPlan = await supabaseService.saveFuturePlan(content)
+    futurePlans.value = [savedPlan, ...futurePlans.value.filter((plan) => plan.id !== savedPlan.id)]
+  } catch {
+    futurePlanError.value = '這件事暫時沒有貼上去，請確認 Supabase 專案已恢復後再試一次。'
+  } finally {
+    futurePlanSaving.value = false
+  }
+}
+
 function startMemorySync() {
   if (!supabaseService.isConnected) return
 
@@ -191,17 +233,30 @@ onMounted(async () => {
   } catch (error) {
     errorMessage.value = error.message || '記憶暫時無法載入。'
   }
+  await loadFuturePlans()
+  startFuturePlanSync()
   startMemorySync()
 })
 
 onBeforeUnmount(() => {
   memoryUnsubscribers.splice(0).forEach((unsubscribe) => unsubscribe())
+  if (typeof futurePlanUnsubscriber === 'function') futurePlanUnsubscriber()
 })
 </script>
 
 <template>
   <LetterScene v-if="!hasReadLetter" :start-opened="letterStartsOpened" @continue="continueFromLetter" />
-  <WelcomeScene v-else-if="!hasEnteredWorld" @enter="enterWorld" @back-to-letter="returnToLetter" @back-to-start="returnToLetterStart" />
+  <WelcomeScene
+    v-else-if="!hasEnteredWorld"
+    :future-plans="futurePlans"
+    :future-plans-loading="futurePlansLoading"
+    :future-plan-saving="futurePlanSaving"
+    :future-plan-error="futurePlanError"
+    @enter="enterWorld"
+    @back-to-letter="returnToLetter"
+    @back-to-start="returnToLetterStart"
+    @add-future-plan="saveFuturePlan"
+  />
   <IslandSelector
     v-else-if="!selectedIsland"
     :total-memories="totalMemories"

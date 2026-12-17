@@ -15,9 +15,11 @@ Never put a `service_role` key in the browser or in GitHub Pages.
 
 Open **SQL Editor**, create a new query, paste the complete contents of `supabase/schema.sql`, and run it.
 
-The script creates the `memories` table, the public `memory-images` Storage bucket, RLS policies, and Realtime publication.
+The script creates the `memories` table, the shared `future_plans` bulletin-board table, the public `memory-images` Storage bucket, RLS policies, and Realtime publication.
 
-The policies intentionally allow anonymous visitors to read, create, and delete shared memories. This matches the current shared-board behavior; add authentication before using private memories.
+The policies intentionally allow anonymous visitors to read and create shared memories and future plans. This matches the current shared-board behavior; add authentication before using private memories.
+
+If the `memories` table already exists, run the complete `supabase/schema.sql` script again after the project is resumed. The `if not exists` and `drop policy if exists` statements make it safe to add the new `future_plans` table to the existing project.
 
 ## 3. Local development
 

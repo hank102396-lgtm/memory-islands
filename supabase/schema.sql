@@ -30,6 +30,26 @@ create policy "Anyone can delete memories"
   to anon, authenticated
   using (true);
 
+create table if not exists public.future_plans (
+  id uuid primary key default gen_random_uuid(),
+  content text not null check (char_length(btrim(content)) between 1 and 120),
+  created_at timestamptz not null default now()
+);
+
+alter table public.future_plans enable row level security;
+
+drop policy if exists "Anyone can read future plans" on public.future_plans;
+create policy "Anyone can read future plans"
+  on public.future_plans for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Anyone can create future plans" on public.future_plans;
+create policy "Anyone can create future plans"
+  on public.future_plans for insert
+  to anon, authenticated
+  with check (true);
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'memory-images',
@@ -71,5 +91,18 @@ begin
       and tablename = 'memories'
   ) then
     alter publication supabase_realtime add table public.memories;
+  end if;
+end $$;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'future_plans'
+  ) then
+    alter publication supabase_realtime add table public.future_plans;
   end if;
 end $$;

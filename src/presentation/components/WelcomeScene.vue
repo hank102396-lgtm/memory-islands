@@ -2,8 +2,16 @@
 import { ref } from 'vue'
 import { ArrowRight, MailOpen, RotateCcw, Sparkles } from 'lucide-vue-next'
 import { audioService } from '../../infrastructure/audioService'
+import FutureBoard from './FutureBoard.vue'
 
-const emit = defineEmits(['enter', 'start-sound', 'back-to-letter', 'back-to-start'])
+const props = defineProps({
+  futurePlans: { type: Array, default: () => [] },
+  futurePlansLoading: { type: Boolean, default: false },
+  futurePlanSaving: { type: Boolean, default: false },
+  futurePlanError: { type: String, default: '' },
+})
+
+const emit = defineEmits(['enter', 'start-sound', 'back-to-letter', 'back-to-start', 'add-future-plan'])
 const entering = ref(false)
 const targetIslandId = ref(null)
 
@@ -38,6 +46,14 @@ function enterMemoryWorld(islandId) {
       <button type="button" @click="emit('back-to-letter')"><MailOpen :size="15" />回到信件</button>
       <button type="button" @click="emit('back-to-start')"><RotateCcw :size="15" />重新開始</button>
     </nav>
+
+    <FutureBoard
+      :plans="props.futurePlans"
+      :loading="props.futurePlansLoading"
+      :saving="props.futurePlanSaving"
+      :error="props.futurePlanError"
+      @submit="emit('add-future-plan', $event)"
+    />
 
     <header class="welcome-copy">
       <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white/70 backdrop-blur">
